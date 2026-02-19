@@ -1,0 +1,56 @@
+camera:
+  device_index: 0
+  width: 640
+  height: 480
+  fps: 30
+  backend: "auto"             # "auto" | "picamera2" | "opencv"
+
+depth:
+  model_type: "MiDaS_small"  # Options: MiDaS_small, DPT_Hybrid, DPT_Large
+  device: "cpu"               # "cpu" or "cuda"
+
+obstacle:
+  danger_threshold: 0.75      # Relative depth > this = danger (close)
+  warning_threshold: 0.45     # Relative depth > this = warning (medium)
+  safe_threshold: 0.0         # Below warning = safe (far)
+  min_obstacle_area: 1500     # Minimum contour area in pixels to count as obstacle
+
+person:
+  enabled: true
+  model_type: "yolov5n"       # YOLOv5 nano — best speed/accuracy on Pi 5
+  device: "cpu"               # "cpu" or "cuda"
+  conf_thresh: 0.40           # Minimum detection confidence
+  iou_thresh: 0.45            # NMS IoU threshold
+  max_detections: 10
+  input_size: 384             # YOLO inference resolution (smaller = faster)
+
+pipeline:
+  mode: "advanced"            # "basic" (every frame) or "advanced" (skip-frame)
+  depth_every_n_frames: 2     # Run MiDaS every N frames (1 = every frame)
+  person_every_n_frames: 2    # Run YOLO every N frames
+  input_scale: 0.5            # Downscale factor for depth/person models (0.25-1.0)
+
+navigation:
+  default_altitude: 5.0       # metres
+  max_altitude: 120.0         # metres
+  min_altitude: 0.5           # metres
+  max_speed: 5.0              # m/s
+  waypoint_reach_radius: 1.0  # metres — considered "reached" within this radius
+  avoidance_margin: 2.0       # metres — extra clearance around obstacles
+  geofence_radius: 2000.0     # metres — stop when this far from origin
+
+mavlink:
+  system_id: 1
+  component_id: 1
+  connection: "udp:127.0.0.1:14550"
+
+hud:
+  border_color: [0, 200, 0]
+  border_thickness: 3
+  waypoint_color: [0, 255, 255]
+  path_color: [0, 255, 255]
+  danger_color: [0, 0, 255]
+  warning_color: [0, 165, 255]
+  safe_color: [0, 255, 0]
+  font_scale: 0.7
+  show_depth_map: false
